@@ -16,4 +16,6 @@ public interface WorkoutSetDAO {
     void save(WorkoutSet set);
     void update(WorkoutSet set);
     void delete(int id);
+    boolean updateForTrainee(WorkoutSet set, int traineeId);
+    boolean deleteForTrainee(int id, int traineeId);
 }

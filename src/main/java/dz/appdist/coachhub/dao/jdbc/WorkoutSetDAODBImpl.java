@@ -29,7 +29,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
             "SELECT id, trainee_id, performed_on, exercise_name, weight_kg, reps, rir, unilateral, notes, created_at FROM workout_sets WHERE trainee_id = ? AND exercise_name = ?";
 
     private static final String FIND_BY_TRAINEE_ID_SQL =
-            "SELECT id, trainee_id, performed_on, exercise_name, weight_kg, reps, rir, unilateral, notes, created_at FROM workout_sets WHERE trainee_id = ?";
+            "SELECT id, trainee_id, performed_on, exercise_name, weight_kg, reps, rir, unilateral, notes, created_at FROM workout_sets WHERE trainee_id = ? ORDER BY performed_on DESC, id DESC";
 
     private static final String FIND_BY_TRAINEE_ID_AND_DATE_SQL =
             "SELECT id, trainee_id, performed_on, exercise_name, weight_kg, reps, rir, unilateral, notes, created_at FROM workout_sets WHERE trainee_id = ? AND performed_on BETWEEN ? AND ?";
@@ -43,6 +43,15 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
     private static final String DELETE_SQL =
             "DELETE FROM workout_sets WHERE id=?";
 
+    private static final String UPDATE_FOR_TRAINEE_SQL =
+            "UPDATE workout_sets SET performed_on=?, exercise_name=?, weight_kg=?, reps=?, rir=?, unilateral=?, notes=?, updated_at=NOW() WHERE id=? AND trainee_id=?";
+
+    private static final String DELETE_FOR_TRAINEE_SQL =
+            "DELETE FROM workout_sets WHERE id=? AND trainee_id=?";
+
+    private static final String EXISTS_FOR_TRAINEE_SQL =
+            "SELECT 1 FROM workout_sets WHERE id=? AND trainee_id=?";
+
     @Override
     public WorkoutSet findById(int id) {
         try (Connection conn = DBConnection.getConnection();
@@ -55,7 +64,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
                 return mapSet(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load workout set.", e);
         }
         return null;
     }
@@ -73,7 +82,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
                 return mapSet(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not find workout set.", e);
         }
         return null;
     }
@@ -91,7 +100,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
                 sets.add(mapSet(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load workout sets.", e);
         }
         return sets;
     }
@@ -111,7 +120,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
                 sets.add(mapSet(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load workout sets.", e);
         }
         return sets;
     }
@@ -127,7 +136,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
                 sets.add(mapSet(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load workout sets.", e);
         }
         return sets;
     }
@@ -154,7 +163,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not save workout set.", e);
         }
     }
 
@@ -174,7 +183,7 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
 
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not update workout set.", e);
         }
     }
 
@@ -186,7 +195,51 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not delete workout set.", e);
+        }
+    }
+
+    @Override
+    public boolean updateForTrainee(WorkoutSet set, int traineeId) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(UPDATE_FOR_TRAINEE_SQL)) {
+
+            stmt.setString(1, set.getPerformedOn());
+            stmt.setString(2, set.getExerciseName());
+            stmt.setDouble(3, set.getWeightKg());
+            stmt.setInt(4, set.getReps());
+            stmt.setObject(5, set.getRir(), Types.INTEGER);
+            stmt.setBoolean(6, set.isUnilateral());
+            stmt.setString(7, set.getNotes());
+            stmt.setInt(8, set.getId());
+            stmt.setInt(9, traineeId);
+            int updatedRows = stmt.executeUpdate();
+            return updatedRows == 1 || existsForTrainee(conn, set.getId(), traineeId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not update workout set.", e);
+        }
+    }
+
+    @Override
+    public boolean deleteForTrainee(int id, int traineeId) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(DELETE_FOR_TRAINEE_SQL)) {
+
+            stmt.setInt(1, id);
+            stmt.setInt(2, traineeId);
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not delete workout set.", e);
+        }
+    }
+
+    private boolean existsForTrainee(Connection conn, int id, int traineeId) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(EXISTS_FOR_TRAINEE_SQL)) {
+            stmt.setInt(1, id);
+            stmt.setInt(2, traineeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 

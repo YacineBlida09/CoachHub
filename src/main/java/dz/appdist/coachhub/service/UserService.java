@@ -65,13 +65,6 @@ public class UserService {
             return ServiceResult.failure("email", "Cette adresse e-mail est deja utilisee.");
         }
 
-        actor.setFirstName(params.get("firstName").trim());
-        actor.setLastName(params.get("lastName").trim());
-        actor.setEmail(email);
-        actor.setPhone(params.get("phone") == null ? "" : params.get("phone").trim());
-        actor.setBirthDate(params.get("birthDate") == null ? "" : params.get("birthDate"));
-        actor.setHeightCm(parseHeight(params));
-
         String password = value(params, "password");
         if (!password.isEmpty()) {
             if (!password.equals(value(params, "confirmPassword"))) {
@@ -80,6 +73,15 @@ public class UserService {
             if (password.length() < 8) {
                 return ServiceResult.failure("password", "Au moins 8 caracteres.");
             }
+        }
+
+        actor.setFirstName(params.get("firstName").trim());
+        actor.setLastName(params.get("lastName").trim());
+        actor.setEmail(email);
+        actor.setPhone(params.get("phone") == null ? "" : params.get("phone").trim());
+        actor.setBirthDate(params.get("birthDate") == null ? "" : params.get("birthDate"));
+        actor.setHeightCm(parseHeight(params));
+        if (!password.isEmpty()) {
             actor.setPasswordHash(PasswordUtil.hash(password));
         }
         userDAO.update(actor);

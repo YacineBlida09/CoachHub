@@ -21,7 +21,7 @@ body {
   font-family: Georgia, "Times New Roman", serif;
 }
 
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 
 .auth-shell {
   min-height: 100vh;
@@ -56,7 +56,7 @@ form { display: grid; gap: 16px; }
 
 label { display: grid; gap: 7px; font-family: Verdana, sans-serif; font-size: 14px; }
 
-input, select {
+input, select, textarea {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--line);
@@ -65,6 +65,8 @@ input, select {
   padding: 9px 11px;
   color: var(--ink);
 }
+
+textarea { resize: vertical; }
 
 button {
   min-height: 44px;
@@ -98,11 +100,75 @@ a { color: var(--accent-dark); }
 .brand { color: var(--ink); font-size: 20px; font-weight: 700; text-decoration: none; }
 .nav-actions { display: flex; align-items: center; gap: 16px; }
 .nav-actions form { display: block; }
+.nav-actions a { white-space: nowrap; }
 .link-button { min-height: 36px; background: transparent; color: var(--accent-dark); padding: 6px 0; }
 .content { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
 
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.dashboard-card, .form-panel {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.dashboard-card h2, .form-panel h2, .list-section h2 { margin-top: 0; }
+.dashboard-card p { color: var(--muted); }
+.button-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: var(--accent);
+  color: white;
+  padding: 9px 16px;
+  font-family: Verdana, sans-serif;
+  font-weight: 700;
+  text-decoration: none;
+}
+.button-link:hover { background: var(--accent-dark); color: white; }
+.button-secondary { background: #e8eeea; color: var(--ink); }
+.button-secondary:hover { background: var(--line); color: var(--ink); }
+.form-panel { margin-top: 24px; }
+.full-width { grid-column: 1 / -1; }
+.checkbox-label {
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+}
+.checkbox-label input { width: 18px; min-height: 18px; margin: 0; }
+.form-actions { display: flex; align-items: center; gap: 12px; }
+.error-summary {
+  margin-bottom: 16px;
+  border-left: 4px solid var(--danger);
+  background: #fff3f1;
+  color: var(--danger);
+  padding: 8px 14px;
+}
+.error-summary p { margin: 5px 0; }
+.list-section { margin-top: 36px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); }
+th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #eaf0ec; font-family: Verdana, sans-serif; font-size: 12px; }
+.record-actions { display: flex; align-items: center; gap: 12px; }
+.record-actions form { display: block; }
+.record-actions button { min-height: 34px; padding: 6px 10px; white-space: nowrap; }
+.danger-button { background: var(--danger); }
+.danger-button:hover { background: #7f2924; }
+
 @media (max-width: 620px) {
   .field-grid { grid-template-columns: 1fr; }
+  .dashboard-cards { grid-template-columns: 1fr; }
+  .full-width { grid-column: auto; }
   .auth-panel { padding: 24px 18px; }
   .topbar { padding-inline: 16px; }
+  .nav-actions { flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; }
+  .content { padding: 28px 16px; }
 }

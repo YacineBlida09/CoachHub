@@ -13,15 +13,22 @@
     <jsp:include page="/WEB-INF/views/shared/nav.jsp"/>
     <section class="content">
       <h1>Mon profil</h1>
+      <c:if test="${not empty errors}">
+        <div class="error-summary" role="alert">
+          <c:forEach var="error" items="${errors}">
+            <p><c:out value="${error.value}"/></p>
+          </c:forEach>
+        </div>
+      </c:if>
       <form method="post" action="<c:url value='/profile'/>">
         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
         <div class="field-grid">
-          <label>Prenom<input type="text" name="firstName" value="<c:out value='${profile.firstName}'/>" required></label>
-          <label>Nom<input type="text" name="lastName" value="<c:out value='${profile.lastName}'/>" required></label>
-          <label>E-mail<input type="email" name="email" value="<c:out value='${profile.email}'/>" required></label>
-          <label>Telephone<input type="tel" name="phone" value="<c:out value='${profile.phone}'/>" pattern="[0-9]{8,20}"></label>
-          <label>Date de naissance<input type="date" name="birthDate" value="<c:out value='${profile.birthDate}'/>"></label>
-          <label>Taille (cm)<input type="number" name="heightCm" min="50" max="250" step="0.1" value="<c:out value='${profile.heightCm}'/>"></label>
+          <label>Prenom<input type="text" name="firstName" value="<c:out value='${empty form ? profile.firstName : form.firstName}'/>" required></label>
+          <label>Nom<input type="text" name="lastName" value="<c:out value='${empty form ? profile.lastName : form.lastName}'/>" required></label>
+          <label>E-mail<input type="email" name="email" value="<c:out value='${empty form ? profile.email : form.email}'/>" required></label>
+          <label>Telephone<input type="tel" name="phone" value="<c:out value='${empty form ? profile.phone : form.phone}'/>" pattern="[0-9]{8,20}"></label>
+          <label>Date de naissance<input type="date" name="birthDate" value="<c:out value='${empty form ? profile.birthDate : form.birthDate}'/>"></label>
+          <label>Taille (cm)<input type="number" name="heightCm" min="50" max="250" step="0.1" value="<c:out value='${empty form ? profile.heightCm : form.heightCm}'/>"></label>
           <label>Nouveau mot de passe<input type="password" name="password" minlength="8"></label>
           <label>Confirmation<input type="password" name="confirmPassword" minlength="8"></label>
         </div>

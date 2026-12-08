@@ -17,4 +17,6 @@ public interface MealEntryDAO {
     void save(MealEntry entry);
     void update(MealEntry entry);
     void delete(int id);
+    boolean updateForTrainee(MealEntry entry, int traineeId);
+    boolean deleteForTrainee(int id, int traineeId);
 }

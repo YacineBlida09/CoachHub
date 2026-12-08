@@ -1,3 +1,4 @@
+<!-- File: /var/home/yacine/Projects/Zed/ProjAppDist/coachhub/src/main/webapp/WEB-INF/views/coach/dashboard.jsp -->
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>

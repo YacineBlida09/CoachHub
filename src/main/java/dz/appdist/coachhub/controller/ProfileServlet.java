@@ -36,6 +36,7 @@ public class ProfileServlet extends HttpServlet {
         ServiceResult<User> result = userService.updateProfile(actor, RequestParams.toMap(request));
         if (!result.isSuccess()) {
             request.setAttribute("errors", result.getErrors());
+            request.setAttribute("form", RequestParams.toMap(request));
             request.setAttribute("profile", actor);
             request.getRequestDispatcher("/WEB-INF/views/shared/profile.jsp").forward(request, response);
             return;

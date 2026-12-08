@@ -28,7 +28,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
             "SELECT id, trainee_id, eaten_at, meal_type, description, calories, protein_g, carbs_g, fat_g, notes, created_at FROM meal_entries WHERE trainee_id = ? AND eaten_at = ?";
 
     private static final String FIND_BY_TRAINEE_ID_SQL =
-            "SELECT id, trainee_id, eaten_at, meal_type, description, calories, protein_g, carbs_g, fat_g, notes, created_at FROM meal_entries WHERE trainee_id = ?";
+            "SELECT id, trainee_id, eaten_at, meal_type, description, calories, protein_g, carbs_g, fat_g, notes, created_at FROM meal_entries WHERE trainee_id = ? ORDER BY eaten_at DESC, id DESC";
 
     private static final String FIND_BY_TRAINEE_ID_AND_TYPE_SQL =
             "SELECT id, trainee_id, eaten_at, meal_type, description, calories, protein_g, carbs_g, fat_g, notes, created_at FROM meal_entries WHERE trainee_id = ? AND meal_type = ?";
@@ -45,6 +45,15 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
     private static final String DELETE_SQL =
             "DELETE FROM meal_entries WHERE id=?";
 
+    private static final String UPDATE_FOR_TRAINEE_SQL =
+            "UPDATE meal_entries SET eaten_at=?, meal_type=?, description=?, calories=?, protein_g=?, carbs_g=?, fat_g=?, notes=?, updated_at=NOW() WHERE id=? AND trainee_id=?";
+
+    private static final String DELETE_FOR_TRAINEE_SQL =
+            "DELETE FROM meal_entries WHERE id=? AND trainee_id=?";
+
+    private static final String EXISTS_FOR_TRAINEE_SQL =
+            "SELECT 1 FROM meal_entries WHERE id=? AND trainee_id=?";
+
     @Override
     public MealEntry findById(int id) {
         try (Connection conn = DBConnection.getConnection();
@@ -57,7 +66,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
                 return mapEntry(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load meal entry.", e);
         }
         return null;
     }
@@ -75,7 +84,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
                 return mapEntry(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not find meal entry.", e);
         }
         return null;
     }
@@ -93,7 +102,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
                 entries.add(mapEntry(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load meal entries.", e);
         }
         return entries;
     }
@@ -112,7 +121,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
                 entries.add(mapEntry(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load meal entries.", e);
         }
         return entries;
     }
@@ -132,7 +141,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
                 entries.add(mapEntry(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load meal entries.", e);
         }
         return entries;
     }
@@ -148,7 +157,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
                 entries.add(mapEntry(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load meal entries.", e);
         }
         return entries;
     }
@@ -176,7 +185,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not save meal entry.", e);
         }
     }
 
@@ -197,7 +206,7 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
 
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not update meal entry.", e);
         }
     }
 
@@ -209,7 +218,52 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not delete meal entry.", e);
+        }
+    }
+
+    @Override
+    public boolean updateForTrainee(MealEntry entry, int traineeId) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(UPDATE_FOR_TRAINEE_SQL)) {
+
+            stmt.setString(1, entry.getEatenAt());
+            stmt.setString(2, entry.getMealType());
+            stmt.setString(3, entry.getDescription());
+            stmt.setInt(4, entry.getCalories());
+            stmt.setDouble(5, entry.getProteinG());
+            stmt.setDouble(6, entry.getCarbsG());
+            stmt.setDouble(7, entry.getFatG());
+            stmt.setString(8, entry.getNotes());
+            stmt.setInt(9, entry.getId());
+            stmt.setInt(10, traineeId);
+            int updatedRows = stmt.executeUpdate();
+            return updatedRows == 1 || existsForTrainee(conn, entry.getId(), traineeId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not update meal entry.", e);
+        }
+    }
+
+    @Override
+    public boolean deleteForTrainee(int id, int traineeId) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(DELETE_FOR_TRAINEE_SQL)) {
+
+            stmt.setInt(1, id);
+            stmt.setInt(2, traineeId);
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not delete meal entry.", e);
+        }
+    }
+
+    private boolean existsForTrainee(Connection conn, int id, int traineeId) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(EXISTS_FOR_TRAINEE_SQL)) {
+            stmt.setInt(1, id);
+            stmt.setInt(2, traineeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
