@@ -400,3 +400,81 @@ th { background: #eaf0ec; font-family: Verdana, sans-serif; font-size: 12px; }
   .activity-list li { grid-template-columns: 42px 1fr; }
   .activity-list time { grid-column: 2; }
 }
+
+.coach-dashboard { max-width: 1040px; }
+.coach-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(120deg, #fff, #edf4f0);
+}
+.coach-welcome h1 { margin-bottom: 8px; }
+.coach-welcome p:last-child { margin-bottom: 0; color: var(--muted); }
+.coach-stat-card {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.coach-stat-card .eyebrow { margin: 0; }
+.coach-stat-card strong { color: var(--accent-dark); font-size: 30px; }
+.coach-stat-card span { color: var(--muted); font-size: 13px; }
+.coach-panel { margin-top: 18px; padding: 22px; }
+.coach-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.coach-section-heading h2 { margin: 0; }
+.coach-section-heading > span { color: var(--muted); font-family: Verdana, sans-serif; font-size: 12px; }
+.coach-status {
+  display: inline-block;
+  border-radius: 999px;
+  background: #e3f1e8;
+  color: #286744;
+  padding: 4px 9px;
+  font-family: Verdana, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+.coach-activity-list { margin: 0; padding: 0; list-style: none; }
+.coach-activity-list li {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #edf1ef;
+}
+.coach-activity-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffe1d2;
+  color: var(--accent-dark);
+  font-family: Verdana, sans-serif;
+  font-weight: 700;
+}
+.coach-activity-list p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.coach-activity-list time { color: var(--muted); font-family: Verdana, sans-serif; font-size: 11px; }
+
+@media (max-width: 620px) {
+  .coach-welcome { align-items: flex-start; flex-direction: column; }
+  .coach-stat-card { grid-template-columns: auto auto; }
+  .coach-stat-card span { grid-column: 1 / -1; }
+  .coach-activity-list li { grid-template-columns: 38px 1fr; }
+  .coach-activity-list time { grid-column: 2; }
+}

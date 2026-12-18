@@ -4,8 +4,10 @@ import java.io.InputStream;
 import java.util.Properties;
 
 import dz.appdist.coachhub.dao.MealEntryDAO;
+import dz.appdist.coachhub.dao.CoachingLinkDAO;
 import dz.appdist.coachhub.dao.UserDAO;
 import dz.appdist.coachhub.dao.WorkoutSetDAO;
+import dz.appdist.coachhub.dao.jdbc.CoachingLinkDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.MealEntryDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.UserDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.WorkoutSetDAODBImpl;
@@ -13,6 +15,7 @@ import dz.appdist.coachhub.service.MealEntryService;
 import dz.appdist.coachhub.service.FoodLookupService;
 import dz.appdist.coachhub.service.ExerciseLookupService;
 import dz.appdist.coachhub.service.TraineeDashboardService;
+import dz.appdist.coachhub.service.CoachDashboardService;
 import dz.appdist.coachhub.service.UserService;
 import dz.appdist.coachhub.service.WorkoutSetService;
 import dz.appdist.coachhub.util.DBConnection;
@@ -41,6 +44,7 @@ public class AppContextListener implements ServletContextListener {
                     password
                 );
                 UserDAO userDAO = new UserDAODBImpl();
+                CoachingLinkDAO coachingLinkDAO = new CoachingLinkDAODBImpl();
                 WorkoutSetDAO workoutSetDAO = new WorkoutSetDAODBImpl();
                 MealEntryDAO mealEntryDAO = new MealEntryDAODBImpl();
                 UserService userService = new UserService(userDAO);
@@ -52,6 +56,10 @@ public class AppContextListener implements ServletContextListener {
                 ctx.setAttribute(
                         "traineeDashboardService",
                         new TraineeDashboardService(workoutSetDAO, mealEntryDAO)
+                );
+                ctx.setAttribute(
+                        "coachDashboardService",
+                        new CoachDashboardService(coachingLinkDAO)
                 );
                 System.out.println("CoachHub: Database configured from db.properties");
             } else {
