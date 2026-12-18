@@ -7,6 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,12 +35,21 @@ public class WgerExerciseClient {
                 .GET()
                 .build();
 
+        HttpResponse<String> response;
         try {
-            HttpResponse<String> response =
-                    httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                return List.of();
-            }
+            response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("wger exercise lookup was interrupted.", exception);
+        } catch (IOException exception) {
+            throw new IllegalStateException("wger exercise lookup is unavailable.", exception);
+        }
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IllegalStateException(
+                    "wger exercise lookup returned HTTP " + response.statusCode() + ".");
+        }
+
+        try {
             JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
             JsonArray results = root.has("results") && root.get("results").isJsonArray()
                     ? root.getAsJsonArray("results")
@@ -57,8 +67,10 @@ public class WgerExerciseClient {
                 }
             }
             return exercises;
-        } catch (Exception exception) {
-            return List.of();
+        } catch (com.google.gson.JsonParseException
+                 | IllegalStateException
+                 | NumberFormatException exception) {
+            throw new IllegalStateException("wger returned an invalid exercise response.", exception);
         }
     }
 

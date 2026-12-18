@@ -1,6 +1,7 @@
 package dz.appdist.coachhub.service;
 
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Map;
 
 import dz.appdist.coachhub.dao.UserDAO;
@@ -20,7 +21,7 @@ public class UserService {
             return result;
         }
 
-        String email = params.get("email").trim().toLowerCase();
+        String email = params.get("email").trim().toLowerCase(Locale.ROOT);
         if (userDAO.findByEmail(email) != null) {
             return ServiceResult.failure("email", "Cette adresse e-mail est deja utilisee.");
         }
@@ -40,7 +41,7 @@ public class UserService {
     }
 
     public ServiceResult<User> login(Map<String, String> params) {
-        String email = value(params, "email").trim().toLowerCase();
+        String email = value(params, "email").trim().toLowerCase(Locale.ROOT);
         String password = value(params, "password");
         if (email.isEmpty() || password.isEmpty()) {
             return ServiceResult.failure("login", "E-mail et mot de passe requis.");
@@ -59,7 +60,7 @@ public class UserService {
             return result;
         }
 
-        String email = params.get("email").trim().toLowerCase();
+        String email = params.get("email").trim().toLowerCase(Locale.ROOT);
         User existing = userDAO.findByEmail(email);
         if (existing != null && existing.getId() != actor.getId()) {
             return ServiceResult.failure("email", "Cette adresse e-mail est deja utilisee.");
@@ -75,17 +76,24 @@ public class UserService {
             }
         }
 
-        actor.setFirstName(params.get("firstName").trim());
-        actor.setLastName(params.get("lastName").trim());
-        actor.setEmail(email);
-        actor.setPhone(params.get("phone") == null ? "" : params.get("phone").trim());
-        actor.setBirthDate(params.get("birthDate") == null ? "" : params.get("birthDate"));
-        actor.setHeightCm(parseHeight(params));
+        User updated = new User(
+                actor.getId(),
+                actor.getRole(),
+                params.get("firstName").trim(),
+                params.get("lastName").trim(),
+                email,
+                params.get("phone") == null ? "" : params.get("phone").trim(),
+                params.get("birthDate") == null ? "" : params.get("birthDate"),
+                parseHeight(params),
+                actor.getPasswordHash(),
+                actor.getCreatedAt(),
+                actor.isActive()
+        );
         if (!password.isEmpty()) {
-            actor.setPasswordHash(PasswordUtil.hash(password));
+            updated.setPasswordHash(PasswordUtil.hash(password));
         }
-        userDAO.update(actor);
-        return ServiceResult.success(actor);
+        userDAO.update(updated);
+        return ServiceResult.success(updated);
     }
 
     public User findProfile(int id) {

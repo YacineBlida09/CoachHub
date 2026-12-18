@@ -6,11 +6,8 @@ CREATE DATABASE IF NOT EXISTS coachhub
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE coachhub;
 
-DROP TABLE IF EXISTS messages;
-DROP TABLE IF EXISTS meal_entries;
-DROP TABLE IF EXISTS workout_sets;
-DROP TABLE IF EXISTS coaching_links;
-DROP TABLE IF EXISTS users;
+-- Safe to run on an empty database or an existing installation.
+-- Existing tables and rows are never dropped or altered by this script.
 
 -- -----------------------------------------------------
 -- Table: users

@@ -26,9 +26,15 @@ public class FoodLookupServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String query = request.getParameter("q");
-        List<FoodLookupResult> results = foodLookupService.search(query);
-        response.setStatus(HttpServletResponse.SC_OK);
-        response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write(JsonUtil.success(results));
+        try {
+            List<FoodLookupResult> results = foodLookupService.search(query);
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write(JsonUtil.success(results));
+        } catch (IllegalStateException exception) {
+            response.setContentType("application/json;charset=UTF-8");
+            response.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+            response.getWriter().write(JsonUtil.error(exception.getMessage()));
+        }
     }
 }

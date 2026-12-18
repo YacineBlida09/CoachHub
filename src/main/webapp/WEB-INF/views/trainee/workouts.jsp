@@ -38,6 +38,7 @@
             <label>Exercice
               <input type="text" name="exerciseName" id="exerciseName" list="exerciseSuggestions" maxlength="100" value="<c:out value='${form.exerciseName}'/>" required>
               <datalist id="exerciseSuggestions"></datalist>
+              <span id="exerciseLookupStatus" class="field-error" role="status"></span>
             </label>
             <label>Poids (kg)
               <input type="number" name="weightKg" min="0" max="999.99" step="0.01" value="<c:out value='${form.weightKg}'/>" required>

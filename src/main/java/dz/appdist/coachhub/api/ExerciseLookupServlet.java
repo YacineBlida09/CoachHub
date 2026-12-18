@@ -23,9 +23,15 @@ public class ExerciseLookupServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.setContentType("application/json;charset=UTF-8");
-        response.setStatus(HttpServletResponse.SC_OK);
-        response.getWriter().write(JsonUtil.success(
-                exerciseLookupService.search(request.getParameter("q"))));
+        try {
+            response.setContentType("application/json;charset=UTF-8");
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.getWriter().write(JsonUtil.success(
+                    exerciseLookupService.search(request.getParameter("q"))));
+        } catch (IllegalStateException exception) {
+            response.setContentType("application/json;charset=UTF-8");
+            response.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+            response.getWriter().write(JsonUtil.error(exception.getMessage()));
+        }
     }
 }

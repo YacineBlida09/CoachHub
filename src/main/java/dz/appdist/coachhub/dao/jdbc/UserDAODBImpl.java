@@ -50,7 +50,7 @@ public class UserDAODBImpl implements UserDAO {
                 return mapUser(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not find user by email.", e);
         }
         return null;
     }
@@ -67,7 +67,7 @@ public class UserDAODBImpl implements UserDAO {
                 return mapUser(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not find user by id.", e);
         }
         return null;
     }
@@ -83,7 +83,7 @@ public class UserDAODBImpl implements UserDAO {
                 users.add(mapUser(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load active users.", e);
         }
         return users;
     }
@@ -124,7 +124,7 @@ public class UserDAODBImpl implements UserDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not save user.", e);
         }
     }
 
@@ -158,7 +158,7 @@ public class UserDAODBImpl implements UserDAO {
 
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not update user.", e);
         }
     }
 
@@ -170,7 +170,7 @@ public class UserDAODBImpl implements UserDAO {
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not delete user.", e);
         }
     }
 

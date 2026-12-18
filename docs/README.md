@@ -29,10 +29,10 @@ CoachHub is a university Jakarta EE coaching platform. Trainees track workouts a
 
 1. Start MariaDB manually.
 2. Create an application user and database.
-3. Run `sql/schema.sql` on a fresh database.
-4. Run `sql/seed.sql` once for demo data.
-5. Copy `src/main/webapp/WEB-INF/db.properties.example` to `db.properties`.
-6. Configure MariaDB credentials in `db.properties` or environment variables.
+3. For a fresh database only, run `sql/schema.sql`. It creates missing tables and does not drop or modify existing tables or rows.
+4. For an existing installation, back up the database before applying a reviewed, specific migration. `schema.sql` is not a migration tool; `CREATE TABLE IF NOT EXISTS` does not update existing table definitions.
+5. Run `sql/seed.sql` only once on a fresh database when demo accounts/data are wanted. Do not rerun it on a populated database.
+6. Preserve an existing local `src/main/webapp/WEB-INF/db.properties`. If none exists, copy `db.properties.example` to that path and fill in local credentials, or configure environment variables.
 7. Deploy the Eclipse Dynamic Web Project to Tomcat 10.1.61.
 
 Example environment variables:
@@ -53,7 +53,7 @@ Demo accounts after `seed.sql`:
 Open:
 
 ```text
-http://localhost:8080/coachhub/
+http://localhost:8080/CoachHub/
 ```
 
 ## Spring Boot User Service

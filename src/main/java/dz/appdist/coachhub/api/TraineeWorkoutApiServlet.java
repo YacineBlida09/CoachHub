@@ -52,10 +52,16 @@ public class TraineeWorkoutApiServlet extends HttpServlet {
             writeError(response, HttpServletResponse.SC_BAD_REQUEST, "JSON invalide.");
             return;
         }
-        ServiceResult<WorkoutSet> result =
-                workoutSetService.create(actor.getId(), toParams(body));
+        ServiceResult<WorkoutSet> result;
+        try {
+            result = workoutSetService.create(actor.getId(), toParams(body));
+        } catch (IllegalArgumentException exception) {
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST, exception.getMessage());
+            return;
+        }
         if (!result.isSuccess()) {
-            writeError(response, HttpServletResponse.SC_BAD_REQUEST, result.getErrors().toString());
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST,
+                    result.getErrors().values().iterator().next());
             return;
         }
         response.setContentType("application/json;charset=UTF-8");
@@ -68,17 +74,37 @@ public class TraineeWorkoutApiServlet extends HttpServlet {
             throws ServletException, IOException {
         User actor = (User) request.getSession(false).getAttribute("loggedInUser");
         JsonObject body = readJson(request);
-        int id = body == null ? parseId(request.getParameter("id"))
-                : parseId(body.has("id") ? body.get("id").getAsString() : request.getParameter("id"));
         if (body == null) {
             writeError(response, HttpServletResponse.SC_BAD_REQUEST, "JSON invalide.");
             return;
         }
-        ServiceResult<WorkoutSet> result =
-                workoutSetService.update(id, actor.getId(), toParams(body));
+        String idValue = request.getParameter("id");
+        if (body.has("id")) {
+            if (!body.get("id").isJsonPrimitive()
+                    || body.get("id").getAsJsonPrimitive().isBoolean()) {
+                writeError(response, HttpServletResponse.SC_BAD_REQUEST, "Identifiant invalide.");
+                return;
+            }
+            idValue = body.get("id").getAsString();
+        }
+        int id = parseId(idValue);
+        if (id <= 0) {
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST, "Identifiant invalide.");
+            return;
+        }
+
+        ServiceResult<WorkoutSet> result;
+        try {
+            result = workoutSetService.update(id, actor.getId(), toParams(body));
+        } catch (IllegalArgumentException exception) {
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST, exception.getMessage());
+            return;
+        }
         if (!result.isSuccess()) {
-            writeError(response, HttpServletResponse.SC_NOT_FOUND,
-                    result.getErrors().values().iterator().next());
+            int status = result.getErrors().containsKey("record")
+                    ? HttpServletResponse.SC_NOT_FOUND
+                    : HttpServletResponse.SC_BAD_REQUEST;
+            writeError(response, status, result.getErrors().values().iterator().next());
             return;
         }
         response.setContentType("application/json;charset=UTF-8");
@@ -125,7 +151,11 @@ public class TraineeWorkoutApiServlet extends HttpServlet {
         copy(body, params, "reps");
         copy(body, params, "rir");
         copy(body, params, "notes");
-        if (body.has("unilateral")) {
+        if (body.has("unilateral") && !body.get("unilateral").isJsonNull()) {
+            if (!body.get("unilateral").isJsonPrimitive()
+                    || !body.get("unilateral").getAsJsonPrimitive().isBoolean()) {
+                throw new IllegalArgumentException("unilateral doit etre un booleen.");
+            }
             params.put("unilateral", body.get("unilateral").getAsString());
         }
         return params;
@@ -133,6 +163,10 @@ public class TraineeWorkoutApiServlet extends HttpServlet {
 
     private void copy(JsonObject body, Map<String, String> params, String name) {
         if (body.has(name) && !body.get(name).isJsonNull()) {
+            if (!body.get(name).isJsonPrimitive()
+                    || body.get(name).getAsJsonPrimitive().isBoolean()) {
+                throw new IllegalArgumentException(name + " doit etre une valeur simple.");
+            }
             params.put(name, body.get(name).getAsString());
         }
     }

@@ -168,8 +168,8 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
     public List<MealEntry> findAll() {
         List<MealEntry> entries = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(FIND_ALL_SQL)) {
+             PreparedStatement stmt = conn.prepareStatement(FIND_ALL_SQL);
+             ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
                 entries.add(mapEntry(rs));

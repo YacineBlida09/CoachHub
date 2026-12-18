@@ -7,6 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +17,7 @@ import com.google.gson.JsonParser;
 
 public class OpenFoodFactsClient {
     private static final String SEARCH_URL =
-            "https://world.openfoodfacts.org/api/v2/search";
+            "https://world.openfoodfacts.net/cgi/search.pl";
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3))
@@ -30,6 +31,7 @@ public class OpenFoodFactsClient {
         String encoded = URLEncoder.encode(query.trim(), StandardCharsets.UTF_8);
         URI uri = URI.create(SEARCH_URL
                 + "?search_terms=" + encoded
+                + "&search_simple=1&action=process&json=1"
                 + "&fields=code,product_name,nutriments&page_size=10");
 
         HttpRequest request = HttpRequest.newBuilder(uri)
@@ -39,12 +41,21 @@ public class OpenFoodFactsClient {
                 .GET()
                 .build();
 
+        HttpResponse<String> response;
         try {
-            HttpResponse<String> response =
-                    httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                return List.of();
-            }
+            response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Open Food Facts lookup was interrupted.", exception);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Open Food Facts lookup is unavailable.", exception);
+        }
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IllegalStateException(
+                    "Open Food Facts lookup returned HTTP " + response.statusCode() + ".");
+        }
+
+        try {
             JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
             JsonArray products = root.has("products") && root.get("products").isJsonArray()
                     ? root.getAsJsonArray("products")
@@ -74,8 +85,11 @@ public class OpenFoodFactsClient {
                 ));
             }
             return results;
-        } catch (Exception exception) {
-            return List.of();
+        } catch (com.google.gson.JsonParseException
+                 | IllegalStateException
+                 | NumberFormatException exception) {
+            throw new IllegalStateException(
+                    "Open Food Facts returned an invalid product response.", exception);
         }
     }
 

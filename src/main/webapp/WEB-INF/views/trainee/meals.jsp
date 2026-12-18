@@ -23,6 +23,7 @@
             <input type="search" id="foodLookup" placeholder="Exemple: poulet riz">
           </label>
         </div>
+        <p class="form-help">Les valeurs nutritionnelles fournies sont pour 100 g; adaptez-les a la portion consommee.</p>
         <button type="button" id="foodLookupButton" class="button-link">Rechercher</button>
         <div id="foodResults" aria-live="polite"></div>
         <c:if test="${not empty errors}">

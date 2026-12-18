@@ -24,7 +24,12 @@
         fetch(context + "api/lookup/foods?q=" + encodeURIComponent(query), {
             headers: { "Accept": "application/json" }
         }).then(function (response) {
-            return response.ok ? response.json() : { data: [] };
+            if (!response.ok) {
+                return response.json().then(function (body) {
+                    throw new Error(body.error || "Recherche indisponible.");
+                });
+            }
+            return response.json();
         }).then(function (body) {
             var data = body.data || [];
             data.forEach(function (item) {
@@ -46,9 +51,9 @@
                 empty.textContent = "Aucun produit trouve.";
                 results.appendChild(empty);
             }
-        }).catch(function () {
+        }).catch(function (error) {
             var empty = document.createElement("p");
-            empty.textContent = "Recherche indisponible pour le moment.";
+            empty.textContent = error.message || "Recherche indisponible pour le moment.";
             results.replaceChildren(empty);
         });
     });

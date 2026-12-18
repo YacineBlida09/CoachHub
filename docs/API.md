@@ -11,9 +11,9 @@ The trainee must be authenticated and have the TRAINEE role.
 | Method | URL | Purpose |
 |---|---|---|
 | GET | `/api/trainee/sets?q=&from=&to=` | List and filter the session trainee's sets |
-| POST | `/api/trainee/sets` | Create a set |
-| PUT | `/api/trainee/sets?id=ID` | Update a set owned by the session trainee |
-| DELETE | `/api/trainee/sets?id=ID` | Delete a set owned by the session trainee |
+| POST | `/api/trainee/sets` | Create a set (201; 400 for invalid input) |
+| PUT | `/api/trainee/sets?id=ID` | Update a set owned by the session trainee (200; 400 invalid input; 404 missing/not owned) |
+| DELETE | `/api/trainee/sets?id=ID` | Delete a set owned by the session trainee (204; 404 missing/not owned) |
 
 POST/PUT body:
 
@@ -30,13 +30,14 @@ POST/PUT body:
 ```
 
 State-changing Java EE API calls require `X-CSRF-Token` in the header.
+Unauthenticated requests receive 401, role failures receive 403, and invalid CSRF tokens receive 403.
 
 ### Lookup
 
 | Method | URL | Purpose |
 |---|---|---|
-| GET | `/api/lookup/exercises?q=squat` | wger exercise suggestions |
-| GET | `/api/lookup/foods?q=chicken` | Open Food Facts nutrition suggestions |
+| GET | `/api/lookup/exercises?q=squat` | wger exercise suggestions (502 if the upstream service fails) |
+| GET | `/api/lookup/foods?q=chicken` | Open Food Facts nutrition suggestions (502 if the upstream service fails) |
 
 ## Spring Boot User Service
 

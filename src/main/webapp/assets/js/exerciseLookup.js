@@ -2,6 +2,7 @@
     "function" === typeof window && function () {
         var input = document.getElementById("exerciseName");
         var datalist = document.getElementById("exerciseSuggestions");
+        var status = document.getElementById("exerciseLookupStatus");
         if (!input || !datalist) {
             return;
         }
@@ -14,13 +15,24 @@
             var query = input.value.trim();
             if (query.length < 2) {
                 datalist.replaceChildren();
+                if (status) {
+                    status.textContent = "";
+                }
                 return;
+            }
+            if (status) {
+                status.textContent = "";
             }
             timeoutId = window.setTimeout(function () {
                 fetch(context + "api/lookup/exercises?q=" + encodeURIComponent(query), {
                     headers: { "Accept": "application/json" }
                 }).then(function (response) {
-                    return response.ok ? response.json() : { data: [] };
+                    if (!response.ok) {
+                        return response.json().then(function (body) {
+                            throw new Error(body.error || "Suggestions indisponibles.");
+                        });
+                    }
+                    return response.json();
                 }).then(function (body) {
                     datalist.replaceChildren();
                     var data = body.data || [];
@@ -29,8 +41,12 @@
                         option.value = item.name;
                         datalist.appendChild(option);
                     });
-                }).catch(function () {
+                }).catch(function (error) {
                     datalist.replaceChildren();
+                    if (status) {
+                        status.textContent = error.message
+                            || "Suggestions indisponibles; vous pouvez saisir le nom manuellement.";
+                    }
                 });
             }, 300);
         });
