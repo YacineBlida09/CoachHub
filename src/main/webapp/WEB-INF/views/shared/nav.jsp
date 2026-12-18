@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <nav class="topbar">
-  <a class="brand" href="<c:url value='/home'/>">CoachHub</a>
+  <a class="brand" href="<c:url value='/'/>">CoachHub</a>
   <div class="nav-actions">
     <c:if test="${loggedInUser.role == 'TRAINEE'}">
       <a href="<c:url value='/trainee/workouts'/>">Entrainements</a>

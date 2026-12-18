@@ -10,6 +10,7 @@ import java.util.List;
 
 import dz.appdist.coachhub.dao.MealEntryDAO;
 import dz.appdist.coachhub.model.MealEntry;
+import dz.appdist.coachhub.model.NutritionSummary;
 import dz.appdist.coachhub.util.DBConnection;
 
 /**
@@ -53,6 +54,23 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
 
     private static final String EXISTS_FOR_TRAINEE_SQL =
             "SELECT 1 FROM meal_entries WHERE id=? AND trainee_id=?";
+
+    private static final String COUNT_BY_TRAINEE_SQL =
+            "SELECT COUNT(*) FROM meal_entries WHERE trainee_id=?";
+
+    private static final String FIND_NUTRITION_BY_RANGE_SQL =
+            "SELECT COUNT(*) AS meal_count, COALESCE(SUM(calories),0) AS calories, "
+                    + "COALESCE(SUM(protein_g),0) AS protein_g, "
+                    + "COALESCE(SUM(carbs_g),0) AS carbs_g, "
+                    + "COALESCE(SUM(fat_g),0) AS fat_g "
+                    + "FROM meal_entries "
+                    + "WHERE trainee_id=? AND eaten_at>=? AND eaten_at<?";
+
+    private static final String FIND_RECENT_BY_TRAINEE_SQL =
+            "SELECT id, trainee_id, eaten_at, meal_type, description, calories, "
+                    + "protein_g, carbs_g, fat_g, notes, created_at "
+                    + "FROM meal_entries WHERE trainee_id=? "
+                    + "ORDER BY eaten_at DESC, id DESC LIMIT ?";
 
     @Override
     public MealEntry findById(int id) {
@@ -254,6 +272,61 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new IllegalStateException("Could not delete meal entry.", e);
+        }
+
+        @Override
+        public int countByTraineeId(int traineeId) {
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement stmt = conn.prepareStatement(COUNT_BY_TRAINEE_SQL)) {
+                stmt.setInt(1, traineeId);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    return rs.next() ? rs.getInt(1) : 0;
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not count meals.", e);
+            }
+        }
+
+        @Override
+        public NutritionSummary findNutritionByTraineeIdAndDateRange(
+                int traineeId, String from, String to) {
+            NutritionSummary summary = new NutritionSummary();
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement stmt = conn.prepareStatement(FIND_NUTRITION_BY_RANGE_SQL)) {
+                stmt.setInt(1, traineeId);
+                stmt.setString(2, from);
+                stmt.setString(3, to);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        summary.setMealCount(rs.getInt("meal_count"));
+                        summary.setCalories(rs.getInt("calories"));
+                        summary.setProteinG(rs.getDouble("protein_g"));
+                        summary.setCarbsG(rs.getDouble("carbs_g"));
+                        summary.setFatG(rs.getDouble("fat_g"));
+                    }
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not load nutrition totals.", e);
+            }
+            return summary;
+        }
+
+        @Override
+        public List<MealEntry> findRecentByTraineeId(int traineeId, int limit) {
+            List<MealEntry> entries = new ArrayList<>();
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement stmt = conn.prepareStatement(FIND_RECENT_BY_TRAINEE_SQL)) {
+                stmt.setInt(1, traineeId);
+                stmt.setInt(2, limit);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    while (rs.next()) {
+                        entries.add(mapEntry(rs));
+                    }
+                }
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not load recent meals.", e);
+            }
+            return entries;
         }
     }
 
