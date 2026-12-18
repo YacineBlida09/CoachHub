@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord coach - CoachHub</title>
-  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=eddea4c52e48'/>">
+  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=coach-details-1'/>">
 </head>
 <body>
   <main class="app-shell">
@@ -69,7 +69,12 @@
                 <tbody>
                   <c:forEach var="trainee" items="${coachDashboard.trainees}">
                     <tr>
-                      <td><strong><c:out value="${trainee.firstName}"/> <c:out value="${trainee.lastName}"/></strong></td>
+                      <td>
+                        <c:url var="traineeDetailsUrl" value="/coach/trainee">
+                          <c:param name="id" value="${trainee.traineeId}"/>
+                        </c:url>
+                        <a href="${traineeDetailsUrl}"><strong><c:out value="${trainee.firstName}"/> <c:out value="${trainee.lastName}"/></strong></a>
+                      </td>
                       <td><a href="mailto:<c:out value='${trainee.email}'/>"><c:out value="${trainee.email}"/></a></td>
                       <td><span class="coach-status"><c:out value="${trainee.status}"/></span></td>
                       <td>

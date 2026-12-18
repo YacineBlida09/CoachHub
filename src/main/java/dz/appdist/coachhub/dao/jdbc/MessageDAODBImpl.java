@@ -53,7 +53,7 @@ public class MessageDAODBImpl implements MessageDAO {
                 return mapMessage(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load chat messages.", e);
         }
         return null;
     }
@@ -71,7 +71,7 @@ public class MessageDAODBImpl implements MessageDAO {
                 messages.add(mapMessage(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load chat messages.", e);
         }
         return messages;
     }
@@ -90,7 +90,7 @@ public class MessageDAODBImpl implements MessageDAO {
                 messages.add(mapMessage(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load chat messages.", e);
         }
         return messages;
     }
@@ -107,7 +107,7 @@ public class MessageDAODBImpl implements MessageDAO {
                 return mapMessage(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load unread chat messages.", e);
         }
         return null;
     }
@@ -147,7 +147,7 @@ public class MessageDAODBImpl implements MessageDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not save chat message.", e);
         }
     }
 

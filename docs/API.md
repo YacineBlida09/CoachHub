@@ -41,6 +41,26 @@ Unauthenticated requests receive 401, role failures receive 403, and invalid CSR
 
 Exercise lookup results include `id`, `name`, `muscles`, `equipment`, and `imageUrl`. The detail arrays may be empty and `imageUrl` may be `null` when wger does not provide those values.
 
+### Coach-trainee chat
+
+The caller must be authenticated and be one of the participants on the supplied coaching link. Messages can be sent only while the link is `ACTIVE`; an `ENDED` link allows history reads only.
+
+| Method | URL | Purpose |
+|---|---|---|
+| GET | `/api/chat/messages?link=LINK_ID&after=LAST_MESSAGE_ID` | Return messages after the supplied message ID (`0` loads the conversation) |
+| POST | `/api/chat/messages` | Send a message on an active link (201; 400 invalid input; 403 unauthorized or inactive link) |
+
+POST body:
+
+```json
+{
+  "linkId": 12,
+  "body": "Bonjour, comment s'est passee la seance ?"
+}
+```
+
+Chat POST requests require `X-CSRF-Token`. Both methods return UTF-8 JSON with a `data` property on success.
+
 ## Spring Boot User Service
 
 Base URL: `http://localhost:8081`

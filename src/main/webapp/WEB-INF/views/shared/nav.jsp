@@ -7,6 +7,7 @@
       <c:if test="${loggedInUser.role == 'TRAINEE'}">
         <a href="<c:url value='/trainee/workouts'/>">Entrainements</a>
         <a href="<c:url value='/trainee/meals'/>">Repas</a>
+        <a href="<c:url value='/trainee/chat'/>">Messages</a>
       </c:if>
       <a href="<c:url value='/profile'/>"><c:out value="${loggedInUser.firstName}"/></a>
       <form method="post" action="<c:url value='/logout'/>">

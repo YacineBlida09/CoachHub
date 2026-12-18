@@ -103,7 +103,7 @@ public class CoachingLinkDAODBImpl implements CoachingLinkDAO {
                 return mapLink(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not find coaching link.", e);
         }
         return null;
     }
@@ -139,7 +139,7 @@ public class CoachingLinkDAODBImpl implements CoachingLinkDAO {
                 links.add(mapLink(rs));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not load coaching links.", e);
         }
         return links;
     }

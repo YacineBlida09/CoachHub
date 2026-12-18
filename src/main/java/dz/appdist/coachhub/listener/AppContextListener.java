@@ -5,13 +5,17 @@ import java.util.Properties;
 
 import dz.appdist.coachhub.dao.MealEntryDAO;
 import dz.appdist.coachhub.dao.CoachingLinkDAO;
+import dz.appdist.coachhub.dao.MessageDAO;
 import dz.appdist.coachhub.dao.UserDAO;
 import dz.appdist.coachhub.dao.WorkoutSetDAO;
 import dz.appdist.coachhub.dao.jdbc.CoachingLinkDAODBImpl;
+import dz.appdist.coachhub.dao.jdbc.MessageDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.MealEntryDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.UserDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.WorkoutSetDAODBImpl;
 import dz.appdist.coachhub.service.MealEntryService;
+import dz.appdist.coachhub.service.ChatService;
+import dz.appdist.coachhub.service.CoachTraineeDetailsService;
 import dz.appdist.coachhub.service.FoodLookupService;
 import dz.appdist.coachhub.service.ExerciseLookupService;
 import dz.appdist.coachhub.service.TraineeDashboardService;
@@ -46,6 +50,7 @@ public class AppContextListener implements ServletContextListener {
                 );
                 UserDAO userDAO = new UserDAODBImpl();
                 CoachingLinkDAO coachingLinkDAO = new CoachingLinkDAODBImpl();
+                MessageDAO messageDAO = new MessageDAODBImpl();
                 WorkoutSetDAO workoutSetDAO = new WorkoutSetDAODBImpl();
                 MealEntryDAO mealEntryDAO = new MealEntryDAODBImpl();
                 UserService userService = new UserService(userDAO);
@@ -65,6 +70,15 @@ public class AppContextListener implements ServletContextListener {
                 ctx.setAttribute(
                         "coachTraineeLinkService",
                         new CoachTraineeLinkService(userDAO, coachingLinkDAO)
+                );
+                ctx.setAttribute(
+                        "coachTraineeDetailsService",
+                        new CoachTraineeDetailsService(
+                                coachingLinkDAO, userDAO, workoutSetDAO, mealEntryDAO)
+                );
+                ctx.setAttribute(
+                        "chatService",
+                        new ChatService(coachingLinkDAO, messageDAO, userDAO)
                 );
                 System.out.println("CoachHub: Database configured from db.properties");
             } else {
