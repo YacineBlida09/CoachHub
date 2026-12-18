@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord - CoachHub</title>
-  <link rel="stylesheet" href="<c:url value='/assets/css/app.css'/>">
+  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=5420d8d11dc6'/>">
 </head>
 <body>
   <main class="app-shell">
