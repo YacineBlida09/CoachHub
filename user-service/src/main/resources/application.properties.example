@@ -1,0 +1,7 @@
+# Local MongoDB example
+MONGODB_URI=mongodb://localhost:27017/coachhub_users
+MONGODB_DATABASE=coachhub_users
+SERVER_PORT=8081
+
+# Atlas example:
+# MONGODB_URI=mongodb+srv://<USER>:<PASSWORD>@<CLUSTER>/coachhub_users?retryWrites=true&w=majority

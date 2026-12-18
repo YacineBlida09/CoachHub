@@ -5,6 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coachhub-context" content="<c:url value='/'/>">
   <title>Mes entrainements - CoachHub</title>
   <link rel="stylesheet" href="<c:url value='/assets/css/app.css'/>">
 </head>
@@ -35,7 +36,8 @@
               <input type="date" name="performedOn" value="<c:out value='${form.performedOn}'/>" required>
             </label>
             <label>Exercice
-              <input type="text" name="exerciseName" maxlength="100" value="<c:out value='${form.exerciseName}'/>" required>
+              <input type="text" name="exerciseName" id="exerciseName" list="exerciseSuggestions" maxlength="100" value="<c:out value='${form.exerciseName}'/>" required>
+              <datalist id="exerciseSuggestions"></datalist>
             </label>
             <label>Poids (kg)
               <input type="number" name="weightKg" min="0" max="999.99" step="0.01" value="<c:out value='${form.weightKg}'/>" required>
@@ -111,5 +113,6 @@
       </section>
     </section>
   </main>
+  <script src="<c:url value='/assets/js/exerciseLookup.js'/>"></script>
 </body>
 </html>

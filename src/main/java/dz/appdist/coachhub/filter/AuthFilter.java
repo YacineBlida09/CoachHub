@@ -3,6 +3,7 @@ package dz.appdist.coachhub.filter;
 import java.io.IOException;
 
 import dz.appdist.coachhub.model.User;
+import dz.appdist.coachhub.util.JsonUtil;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -31,6 +32,12 @@ public class AuthFilter implements Filter {
         HttpSession session = httpRequest.getSession(false);
         User user = session == null ? null : (User) session.getAttribute("loggedInUser");
         if (user == null) {
+            if (path.startsWith("/api/")) {
+                httpResponse.setContentType("application/json;charset=UTF-8");
+                httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                httpResponse.getWriter().write(JsonUtil.error("Authentification requise."));
+                return;
+            }
             httpResponse.sendRedirect(httpRequest.getContextPath() + "/login");
             return;
         }

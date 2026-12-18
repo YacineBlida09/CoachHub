@@ -1,0 +1,7 @@
+build/
+bin/
+*.class
+.DS_Store
+src/main/webapp/WEB-INF/db.properties
+user-service/target/
+user-service/.env

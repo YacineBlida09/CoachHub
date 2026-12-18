@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS coaching_links (
     UNIQUE KEY unique_link (coach_id, trainee_id),
     INDEX idx_links_coach (coach_id),
     INDEX idx_links_trainee (trainee_id),
-    INDEX idx_links_status (status)
+    INDEX idx_links_status (status),
+    CONSTRAINT chk_no_self_link CHECK (coach_id <> trainee_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- -----------------------------------------------------

@@ -5,6 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coachhub-context" content="<c:url value='/'/>">
   <title>Mes repas - CoachHub</title>
   <link rel="stylesheet" href="<c:url value='/assets/css/app.css'/>">
 </head>
@@ -17,6 +18,13 @@
 
       <section class="form-panel">
         <h2><c:choose><c:when test="${not empty editId}">Modifier un repas</c:when><c:otherwise>Ajouter un repas</c:otherwise></c:choose></h2>
+        <div class="field-grid">
+          <label class="full-width">Rechercher un aliment (Open Food Facts)
+            <input type="search" id="foodLookup" placeholder="Exemple: poulet riz">
+          </label>
+        </div>
+        <button type="button" id="foodLookupButton" class="button-link">Rechercher</button>
+        <div id="foodResults" aria-live="polite"></div>
         <c:if test="${not empty errors}">
           <div class="error-summary" role="alert">
             <c:forEach var="error" items="${errors}">
@@ -114,5 +122,6 @@
       </section>
     </section>
   </main>
+  <script src="<c:url value='/assets/js/foodLookup.js'/>"></script>
 </body>
 </html>

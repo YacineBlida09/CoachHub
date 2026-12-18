@@ -10,6 +10,8 @@ import dz.appdist.coachhub.dao.jdbc.MealEntryDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.UserDAODBImpl;
 import dz.appdist.coachhub.dao.jdbc.WorkoutSetDAODBImpl;
 import dz.appdist.coachhub.service.MealEntryService;
+import dz.appdist.coachhub.service.FoodLookupService;
+import dz.appdist.coachhub.service.ExerciseLookupService;
 import dz.appdist.coachhub.service.UserService;
 import dz.appdist.coachhub.service.WorkoutSetService;
 import dz.appdist.coachhub.util.DBConnection;
@@ -29,10 +31,13 @@ public class AppContextListener implements ServletContextListener {
         try (InputStream is = ctx.getResourceAsStream("/WEB-INF/db.properties")) {
             if (is != null) {
                 props.load(is);
+                String url = envOrProperty("DB_URL", props, "db.url");
+                String user = envOrProperty("DB_USER", props, "db.user");
+                String password = envOrProperty("DB_PASSWORD", props, "db.password");
                 DBConnection.setConnectionParams(
-                    props.getProperty("db.url"),
-                    props.getProperty("db.user"),
-                    props.getProperty("db.password")
+                    url,
+                    user,
+                    password
                 );
                 UserDAO userDAO = new UserDAODBImpl();
                 WorkoutSetDAO workoutSetDAO = new WorkoutSetDAODBImpl();
@@ -41,6 +46,8 @@ public class AppContextListener implements ServletContextListener {
                 ctx.setAttribute("userService", userService);
                 ctx.setAttribute("workoutSetService", new WorkoutSetService(workoutSetDAO));
                 ctx.setAttribute("mealEntryService", new MealEntryService(mealEntryDAO));
+                ctx.setAttribute("foodLookupService", new FoodLookupService());
+                ctx.setAttribute("exerciseLookupService", new ExerciseLookupService());
                 System.out.println("CoachHub: Database configured from db.properties");
             } else {
                 System.err.println("CoachHub: /WEB-INF/db.properties not found!");
@@ -52,5 +59,14 @@ public class AppContextListener implements ServletContextListener {
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
+    }
+
+    private String envOrProperty(String environmentName, Properties props, String propertyName) {
+        String environmentValue = System.getenv(environmentName);
+        if (environmentValue != null && !environmentValue.isBlank()) {
+            return environmentValue;
+        }
+        String value = props.getProperty(propertyName, "");
+        return value.startsWith("${") && value.endsWith("}") ? "" : value;
     }
 }

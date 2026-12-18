@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 import dz.appdist.coachhub.dao.WorkoutSetDAO;
 import dz.appdist.coachhub.model.WorkoutSet;
@@ -18,6 +19,35 @@ public class WorkoutSetService {
 
     public List<WorkoutSet> findByTraineeId(int traineeId) {
         return workoutSetDAO.findByTraineeId(traineeId);
+    }
+
+    public List<WorkoutSet> findByTraineeIdFiltered(int traineeId, String q, String from, String to) {
+        List<WorkoutSet> sets = workoutSetDAO.findByTraineeId(traineeId);
+        List<WorkoutSet> filtered = new ArrayList<>();
+        String query = q == null ? "" : q.trim().toLowerCase();
+        LocalDate fromDate = parseFilterDate(from);
+        LocalDate toDate = parseFilterDate(to);
+
+        for (WorkoutSet set : sets) {
+            if (!query.isEmpty()
+                    && (set.getExerciseName() == null
+                    || !set.getExerciseName().toLowerCase().contains(query))) {
+                continue;
+            }
+            try {
+                LocalDate performedOn = LocalDate.parse(set.getPerformedOn());
+                if (fromDate != null && performedOn.isBefore(fromDate)) {
+                    continue;
+                }
+                if (toDate != null && performedOn.isAfter(toDate)) {
+                    continue;
+                }
+            } catch (DateTimeParseException exception) {
+                continue;
+            }
+            filtered.add(set);
+        }
+        return filtered;
     }
 
     public WorkoutSet findForTrainee(int id, int traineeId) {
@@ -138,5 +168,16 @@ public class WorkoutSetService {
     private String value(Map<String, String> params, String name) {
         String value = params.get(name);
         return value == null ? "" : value;
+    }
+
+    private LocalDate parseFilterDate(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(value);
+        } catch (DateTimeParseException exception) {
+            return null;
+        }
     }
 }

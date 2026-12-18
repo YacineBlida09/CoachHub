@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "CoachHub APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "javaBase", "value": "http://localhost:8080/coachhub" },
+    { "key": "userServiceBase", "value": "http://localhost:8081" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Java EE - Workout sets",
+      "request": {
+        "method": "GET",
+        "url": "{{javaBase}}/api/trainee/sets?q=&from=&to="
+      }
+    },
+    {
+      "name": "Java EE - Create workout set",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"performedOn\":\"2026-12-18\",\n  \"exerciseName\":\"Squat\",\n  \"weightKg\":70,\n  \"reps\":8,\n  \"rir\":2,\n  \"unilateral\":false,\n  \"notes\":\"Good form\"\n}"
+        },
+        "url": "{{javaBase}}/api/trainee/sets"
+      }
+    },
+    {
+      "name": "Java EE - Exercise lookup",
+      "request": {
+        "method": "GET",
+        "url": "{{javaBase}}/api/lookup/exercises?q=squat"
+      }
+    },
+    {
+      "name": "Java EE - Food lookup",
+      "request": {
+        "method": "GET",
+        "url": "{{javaBase}}/api/lookup/foods?q=chicken"
+      }
+    },
+    {
+      "name": "User Service - List users",
+      "request": {
+        "method": "GET",
+        "url": "{{userServiceBase}}/api/users"
+      }
+    },
+    {
+      "name": "User Service - Create user",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\":\"Marie\",\n  \"lastName\":\"Martin\",\n  \"email\":\"marie@example.com\",\n  \"role\":\"TRAINEE\"\n}"
+        },
+        "url": "{{userServiceBase}}/api/users"
+      }
+    },
+    {
+      "name": "User Service - Get user",
+      "request": {
+        "method": "GET",
+        "url": "{{userServiceBase}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "User Service - Update user",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\":\"Marie\",\n  \"lastName\":\"Martin\",\n  \"email\":\"marie@example.com\",\n  \"role\":\"TRAINEE\"\n}"
+        },
+        "url": "{{userServiceBase}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "User Service - Delete user",
+      "request": {
+        "method": "DELETE",
+        "url": "{{userServiceBase}}/api/users/{{userId}}"
+      }
+    }
+  ]
+}
