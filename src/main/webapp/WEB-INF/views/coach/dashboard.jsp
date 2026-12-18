@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord coach - CoachHub</title>
-  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=5420d8d11dc6'/>">
+  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=ee375379b6c7'/>">
 </head>
 <body>
   <main class="app-shell">
@@ -25,6 +25,22 @@
         <p class="eyebrow">Trainees actifs</p>
         <strong><c:out value="${coachDashboard.traineeCount}"/></strong>
         <span>relation(s) de coaching active(s)</span>
+      </section>
+
+      <section class="form-panel">
+        <h2>Ajouter un trainee</h2>
+        <c:if test="${not empty coachLinkSuccess}">
+          <p class="success-message" role="status"><c:out value="${coachLinkSuccess}"/></p>
+        </c:if>
+        <c:if test="${not empty coachLinkError}">
+          <p class="field-error" role="alert"><c:out value="${coachLinkError}"/></p>
+        </c:if>
+        <form method="post" action="<c:url value='/coach/trainees/link'/>">
+          <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+          <label for="trainee-email">E-mail du compte trainee</label>
+          <input id="trainee-email" type="email" name="email" autocomplete="email" required>
+          <button type="submit">Ajouter a mon equipe</button>
+        </form>
       </section>
 
       <section class="list-section coach-panel">

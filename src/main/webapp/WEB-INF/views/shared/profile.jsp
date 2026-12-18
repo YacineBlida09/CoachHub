@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mon profil - CoachHub</title>
-  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=5420d8d11dc6'/>">
+  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=ee375379b6c7'/>">
 </head>
 <body>
   <main class="app-shell">

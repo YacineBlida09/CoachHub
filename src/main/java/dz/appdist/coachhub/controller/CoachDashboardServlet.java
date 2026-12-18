@@ -9,6 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/coach/dashboard")
 public class CoachDashboardServlet extends HttpServlet {
@@ -25,6 +26,17 @@ public class CoachDashboardServlet extends HttpServlet {
             throws ServletException, IOException {
         User coach = (User) request.getSession(false).getAttribute("loggedInUser");
         request.setAttribute("coachDashboard", coachDashboardService.getDashboard(coach));
+        HttpSession session = request.getSession(false);
+        Object success = session.getAttribute("coachLinkSuccess");
+        Object error = session.getAttribute("coachLinkError");
+        if (success != null) {
+            request.setAttribute("coachLinkSuccess", success);
+            session.removeAttribute("coachLinkSuccess");
+        }
+        if (error != null) {
+            request.setAttribute("coachLinkError", error);
+            session.removeAttribute("coachLinkError");
+        }
         request.getRequestDispatcher("/WEB-INF/views/coach/dashboard.jsp").forward(request, response);
     }
 }

@@ -16,6 +16,7 @@ import dz.appdist.coachhub.service.FoodLookupService;
 import dz.appdist.coachhub.service.ExerciseLookupService;
 import dz.appdist.coachhub.service.TraineeDashboardService;
 import dz.appdist.coachhub.service.CoachDashboardService;
+import dz.appdist.coachhub.service.CoachTraineeLinkService;
 import dz.appdist.coachhub.service.UserService;
 import dz.appdist.coachhub.service.WorkoutSetService;
 import dz.appdist.coachhub.util.DBConnection;
@@ -60,6 +61,10 @@ public class AppContextListener implements ServletContextListener {
                 ctx.setAttribute(
                         "coachDashboardService",
                         new CoachDashboardService(coachingLinkDAO)
+                );
+                ctx.setAttribute(
+                        "coachTraineeLinkService",
+                        new CoachTraineeLinkService(userDAO, coachingLinkDAO)
                 );
                 System.out.println("CoachHub: Database configured from db.properties");
             } else {
