@@ -39,6 +39,8 @@ Unauthenticated requests receive 401, role failures receive 403, and invalid CSR
 | GET | `/api/lookup/exercises?q=squat` | wger exercise suggestions (502 if the upstream service fails) |
 | GET | `/api/lookup/foods?q=chicken` | Open Food Facts nutrition suggestions (502 if the upstream service fails) |
 
+Exercise lookup results include `id`, `name`, `muscles`, `equipment`, and `imageUrl`. The detail arrays may be empty and `imageUrl` may be `null` when wger does not provide those values.
+
 ## Spring Boot User Service
 
 Base URL: `http://localhost:8081`

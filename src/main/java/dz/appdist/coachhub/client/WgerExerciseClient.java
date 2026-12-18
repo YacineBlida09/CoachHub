@@ -9,7 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -63,7 +65,16 @@ public class WgerExerciseClient {
                 int id = exercise.has("id") ? exercise.get("id").getAsInt() : 0;
                 String name = firstTranslationName(exercise);
                 if (name != null) {
-                    exercises.add(new WgerExerciseResult(id, name));
+                    Set<String> muscles = new LinkedHashSet<>();
+                    muscles.addAll(extractNames(exercise, "muscles"));
+                    muscles.addAll(extractNames(exercise, "muscles_secondary"));
+                    exercises.add(new WgerExerciseResult(
+                            id,
+                            name,
+                            new ArrayList<>(muscles),
+                            extractNames(exercise, "equipment"),
+                            extractImageUrl(exercise)
+                    ));
                 }
             }
             return exercises;
@@ -79,6 +90,7 @@ public class WgerExerciseClient {
             return null;
         }
         JsonArray translations = exercise.getAsJsonArray("translations");
+        String fallbackName = null;
         for (int i = 0; i < translations.size(); i++) {
             if (!translations.get(i).isJsonObject()) {
                 continue;
@@ -87,10 +99,98 @@ public class WgerExerciseClient {
             if (translation.has("name") && !translation.get("name").isJsonNull()) {
                 String name = translation.get("name").getAsString();
                 if (name != null && !name.isBlank()) {
-                    return name;
+                    if (fallbackName == null) {
+                        fallbackName = name;
+                    }
+                    if (translation.has("language")
+                            && translation.get("language").isJsonPrimitive()
+                            && translation.get("language").getAsInt() == 2) {
+                        return name;
+                    }
                 }
             }
         }
-        return null;
+        return fallbackName;
+    }
+
+    private List<String> extractNames(JsonObject exercise, String property) {
+        if (!exercise.has(property) || !exercise.get(property).isJsonArray()) {
+            return List.of();
+        }
+        JsonArray values = exercise.getAsJsonArray(property);
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < values.size(); i++) {
+            if (!values.get(i).isJsonObject()) {
+                continue;
+            }
+            JsonObject value = values.get(i).getAsJsonObject();
+            String name = textOrNull(value, "name_en");
+            if (name == null) {
+                name = textOrNull(value, "name");
+            }
+            if (name != null && !names.contains(name)) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    private String extractImageUrl(JsonObject exercise) {
+        if (!exercise.has("images") || !exercise.get("images").isJsonArray()) {
+            return null;
+        }
+        JsonArray images = exercise.getAsJsonArray("images");
+        String firstImage = null;
+        for (int i = 0; i < images.size(); i++) {
+            if (!images.get(i).isJsonObject()) {
+                continue;
+            }
+            JsonObject image = images.get(i).getAsJsonObject();
+            String url = null;
+            if (image.has("thumbnails") && image.get("thumbnails").isJsonObject()) {
+                url = textOrNull(image.getAsJsonObject("thumbnails"), "medium");
+            }
+            if (url == null) {
+                url = textOrNull(image, "image");
+            }
+            url = validImageUrl(url);
+            if (url == null) {
+                continue;
+            }
+            if (firstImage == null) {
+                firstImage = url;
+            }
+            if (image.has("is_main")
+                    && image.get("is_main").isJsonPrimitive()
+                    && image.get("is_main").getAsBoolean()) {
+                return url;
+            }
+        }
+        return firstImage;
+    }
+
+    private String validImageUrl(String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(value);
+            return "https".equalsIgnoreCase(uri.getScheme())
+                    && "wger.de".equalsIgnoreCase(uri.getHost())
+                    ? uri.toString()
+                    : null;
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+    }
+
+    private String textOrNull(JsonObject object, String property) {
+        if (!object.has(property)
+                || !object.get(property).isJsonPrimitive()
+                || object.get(property).isJsonNull()) {
+            return null;
+        }
+        String value = object.get(property).getAsString();
+        return value.isBlank() ? null : value;
     }
 }

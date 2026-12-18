@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="coachhub-context" content="<c:url value='/'/>">
   <title>Mes entrainements - CoachHub</title>
-  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=a212d0d58ed4'/>">
+  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=eddea4c52e48'/>">
 </head>
 <body>
   <main class="app-shell">
@@ -35,11 +35,16 @@
             <label>Date
               <input type="date" name="performedOn" value="<c:out value='${form.performedOn}'/>" required>
             </label>
-            <label>Exercice
-              <input type="text" name="exerciseName" id="exerciseName" list="exerciseSuggestions" maxlength="100" value="<c:out value='${form.exerciseName}'/>" required>
-              <datalist id="exerciseSuggestions"></datalist>
-              <span id="exerciseLookupStatus" class="field-error" role="status"></span>
+            <label class="full-width" for="exerciseName">Exercice
+              <input type="text" name="exerciseName" id="exerciseName" maxlength="100" value="<c:out value='${form.exerciseName}'/>" autocomplete="off" required>
             </label>
+            <label for="exerciseMuscleFilter">Filtrer par groupe musculaire
+              <select id="exerciseMuscleFilter" disabled>
+                <option value="">Tous les muscles</option>
+              </select>
+            </label>
+            <p id="exerciseLookupStatus" class="form-help full-width" role="status">Saisissez au moins deux caracteres pour rechercher. La saisie manuelle reste disponible.</p>
+            <div id="exerciseLookupResults" class="exercise-results full-width" aria-live="polite"></div>
             <label>Poids (kg)
               <input type="number" name="weightKg" min="0" max="999.99" step="0.01" value="<c:out value='${form.weightKg}'/>" required>
             </label>
@@ -114,6 +119,6 @@
       </section>
     </section>
   </main>
-  <script src="<c:url value='/assets/js/exerciseLookup.js'/>"></script>
+  <script src="<c:url value='/assets/js/exerciseLookup.js?v=c7e01d6e3f5e'/>"></script>
 </body>
 </html>
