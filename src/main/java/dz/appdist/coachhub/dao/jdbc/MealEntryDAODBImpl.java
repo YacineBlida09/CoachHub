@@ -273,61 +273,61 @@ public class MealEntryDAODBImpl implements MealEntryDAO {
         } catch (SQLException e) {
             throw new IllegalStateException("Could not delete meal entry.", e);
         }
+    }
 
-        @Override
-        public int countByTraineeId(int traineeId) {
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(COUNT_BY_TRAINEE_SQL)) {
-                stmt.setInt(1, traineeId);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    return rs.next() ? rs.getInt(1) : 0;
-                }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not count meals.", e);
+    @Override
+    public int countByTraineeId(int traineeId) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(COUNT_BY_TRAINEE_SQL)) {
+            stmt.setInt(1, traineeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
             }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not count meals.", e);
         }
+    }
 
-        @Override
-        public NutritionSummary findNutritionByTraineeIdAndDateRange(
-                int traineeId, String from, String to) {
-            NutritionSummary summary = new NutritionSummary();
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(FIND_NUTRITION_BY_RANGE_SQL)) {
-                stmt.setInt(1, traineeId);
-                stmt.setString(2, from);
-                stmt.setString(3, to);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    if (rs.next()) {
-                        summary.setMealCount(rs.getInt("meal_count"));
-                        summary.setCalories(rs.getInt("calories"));
-                        summary.setProteinG(rs.getDouble("protein_g"));
-                        summary.setCarbsG(rs.getDouble("carbs_g"));
-                        summary.setFatG(rs.getDouble("fat_g"));
-                    }
+    @Override
+    public NutritionSummary findNutritionByTraineeIdAndDateRange(
+            int traineeId, String from, String to) {
+        NutritionSummary summary = new NutritionSummary();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(FIND_NUTRITION_BY_RANGE_SQL)) {
+            stmt.setInt(1, traineeId);
+            stmt.setString(2, from);
+            stmt.setString(3, to);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    summary.setMealCount(rs.getInt("meal_count"));
+                    summary.setCalories(rs.getInt("calories"));
+                    summary.setProteinG(rs.getDouble("protein_g"));
+                    summary.setCarbsG(rs.getDouble("carbs_g"));
+                    summary.setFatG(rs.getDouble("fat_g"));
                 }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not load nutrition totals.", e);
             }
-            return summary;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load nutrition totals.", e);
         }
+        return summary;
+    }
 
-        @Override
-        public List<MealEntry> findRecentByTraineeId(int traineeId, int limit) {
-            List<MealEntry> entries = new ArrayList<>();
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(FIND_RECENT_BY_TRAINEE_SQL)) {
-                stmt.setInt(1, traineeId);
-                stmt.setInt(2, limit);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    while (rs.next()) {
-                        entries.add(mapEntry(rs));
-                    }
+    @Override
+    public List<MealEntry> findRecentByTraineeId(int traineeId, int limit) {
+        List<MealEntry> entries = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(FIND_RECENT_BY_TRAINEE_SQL)) {
+            stmt.setInt(1, traineeId);
+            stmt.setInt(2, limit);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    entries.add(mapEntry(rs));
                 }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not load recent meals.", e);
             }
-            return entries;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load recent meals.", e);
         }
+        return entries;
     }
 
     private boolean existsForTrainee(Connection conn, int id, int traineeId) throws SQLException {

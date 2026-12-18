@@ -262,113 +262,113 @@ public class WorkoutSetDAODBImpl implements WorkoutSetDAO {
         } catch (SQLException e) {
             throw new IllegalStateException("Could not delete workout set.", e);
         }
+    }
 
-        @Override
-        public int countSetsByTraineeId(int traineeId) {
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(COUNT_SETS_BY_TRAINEE_SQL)) {
-                stmt.setInt(1, traineeId);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    return rs.next() ? rs.getInt(1) : 0;
-                }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not count workout sets.", e);
+    @Override
+    public int countSetsByTraineeId(int traineeId) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(COUNT_SETS_BY_TRAINEE_SQL)) {
+            stmt.setInt(1, traineeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
             }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not count workout sets.", e);
         }
+    }
 
-        @Override
-        public int countSessionsByTraineeId(int traineeId) {
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(COUNT_SESSIONS_BY_TRAINEE_SQL)) {
-                stmt.setInt(1, traineeId);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    return rs.next() ? rs.getInt(1) : 0;
-                }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not count workout sessions.", e);
+    @Override
+    public int countSessionsByTraineeId(int traineeId) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(COUNT_SESSIONS_BY_TRAINEE_SQL)) {
+            stmt.setInt(1, traineeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
             }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not count workout sessions.", e);
         }
+    }
 
-        @Override
-        public int countSessionsByTraineeIdAndDateRange(int traineeId, String from, String to) {
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(COUNT_SESSIONS_BY_RANGE_SQL)) {
-                stmt.setInt(1, traineeId);
-                stmt.setString(2, from);
-                stmt.setString(3, to);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    return rs.next() ? rs.getInt(1) : 0;
-                }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not count weekly workout sessions.", e);
+    @Override
+    public int countSessionsByTraineeIdAndDateRange(int traineeId, String from, String to) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(COUNT_SESSIONS_BY_RANGE_SQL)) {
+            stmt.setInt(1, traineeId);
+            stmt.setString(2, from);
+            stmt.setString(3, to);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
             }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not count weekly workout sessions.", e);
         }
+    }
 
-        @Override
-        public List<WorkoutSession> findRecentSessionsByTraineeId(int traineeId, int limit) {
-            List<WorkoutSession> sessions = new ArrayList<>();
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(FIND_RECENT_SESSIONS_SQL)) {
-                stmt.setInt(1, traineeId);
-                stmt.setInt(2, limit);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    while (rs.next()) {
-                        sessions.add(new WorkoutSession(
-                                rs.getString("performed_on"),
-                                rs.getInt("set_count"),
-                                rs.getString("exercises")
-                        ));
-                    }
+    @Override
+    public List<WorkoutSession> findRecentSessionsByTraineeId(int traineeId, int limit) {
+        List<WorkoutSession> sessions = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(FIND_RECENT_SESSIONS_SQL)) {
+            stmt.setInt(1, traineeId);
+            stmt.setInt(2, limit);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    sessions.add(new WorkoutSession(
+                            rs.getString("performed_on"),
+                            rs.getInt("set_count"),
+                            rs.getString("exercises")
+                    ));
                 }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not load recent workout sessions.", e);
             }
-            return sessions;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load recent workout sessions.", e);
         }
+        return sessions;
+    }
 
-        @Override
-        public List<ExerciseFrequency> findExerciseFrequenciesByTraineeId(int traineeId, int limit) {
-            List<ExerciseFrequency> frequencies = new ArrayList<>();
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(FIND_EXERCISE_FREQUENCIES_SQL)) {
-                stmt.setInt(1, traineeId);
-                stmt.setInt(2, limit);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    while (rs.next()) {
-                        frequencies.add(new ExerciseFrequency(
-                                rs.getString("exercise_name"),
-                                rs.getInt("set_count")
-                        ));
-                    }
+    @Override
+    public List<ExerciseFrequency> findExerciseFrequenciesByTraineeId(int traineeId, int limit) {
+        List<ExerciseFrequency> frequencies = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(FIND_EXERCISE_FREQUENCIES_SQL)) {
+            stmt.setInt(1, traineeId);
+            stmt.setInt(2, limit);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    frequencies.add(new ExerciseFrequency(
+                            rs.getString("exercise_name"),
+                            rs.getInt("set_count")
+                    ));
                 }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not load exercise frequencies.", e);
             }
-            return frequencies;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load exercise frequencies.", e);
         }
+        return frequencies;
+    }
 
-        @Override
-        public List<WeeklyWorkoutCount> findWeeklyActivityByTraineeId(int traineeId, String from) {
-            List<WeeklyWorkoutCount> weekly = new ArrayList<>();
-            try (Connection conn = DBConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(FIND_WEEKLY_ACTIVITY_SQL)) {
-                stmt.setInt(1, traineeId);
-                stmt.setString(2, from);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    while (rs.next()) {
-                        String weekStart = rs.getString("week_start");
-                        weekly.add(new WeeklyWorkoutCount(
-                                weekStart,
-                                weekStart,
-                                rs.getInt("session_count")
-                        ));
-                    }
+    @Override
+    public List<WeeklyWorkoutCount> findWeeklyActivityByTraineeId(int traineeId, String from) {
+        List<WeeklyWorkoutCount> weekly = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(FIND_WEEKLY_ACTIVITY_SQL)) {
+            stmt.setInt(1, traineeId);
+            stmt.setString(2, from);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    String weekStart = rs.getString("week_start");
+                    weekly.add(new WeeklyWorkoutCount(
+                            weekStart,
+                            weekStart,
+                            rs.getInt("session_count")
+                    ));
                 }
-            } catch (SQLException e) {
-                throw new IllegalStateException("Could not load weekly workout activity.", e);
             }
-            return weekly;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load weekly workout activity.", e);
         }
+        return weekly;
     }
 
     private boolean existsForTrainee(Connection conn, int id, int traineeId) throws SQLException {
