@@ -122,6 +122,27 @@ a { color: var(--accent-dark); }
 .field-error, .error { color: var(--danger); }
 .success-message { color: #286744; font-family: "Segoe UI", "Nunito", system-ui, sans-serif; font-size: 13px; }
 .form-help { margin: 8px 0; color: var(--muted); font-family: "Segoe UI", "Nunito", system-ui, sans-serif; font-size: 12px; }
+.food-lookup-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 220px);
+  align-items: end;
+  gap: 16px;
+}
+.food-results { display: grid; gap: 8px; margin-top: 12px; }
+.food-result {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px 14px;
+  text-align: left;
+}
+.food-result:hover { background: #fff8f4; color: var(--ink); box-shadow: none; }
+.food-result-name { font-size: 14px; }
+.food-result-nutrition { color: var(--muted); font-size: 12px; font-weight: 400; }
 
 /* ---------- App shell ---------- */
 .app-shell { min-height: 100vh; }
@@ -525,6 +546,7 @@ th {
 
 @media (max-width: 620px) {
   .field-grid { grid-template-columns: 1fr; }
+  .food-lookup-controls { grid-template-columns: 1fr; }
   .dashboard-cards { grid-template-columns: 1fr; }
   .full-width { grid-column: auto; }
   .auth-panel { padding: 24px 18px; }

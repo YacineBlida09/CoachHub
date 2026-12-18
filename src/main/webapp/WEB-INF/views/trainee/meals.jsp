@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="coachhub-context" content="<c:url value='/'/>">
   <title>Mes repas - CoachHub</title>
-  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=ee375379b6c7'/>">
+  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=a212d0d58ed4'/>">
 </head>
 <body>
   <main class="app-shell">
@@ -18,14 +18,17 @@
 
       <section class="form-panel">
         <h2><c:choose><c:when test="${not empty editId}">Modifier un repas</c:when><c:otherwise>Ajouter un repas</c:otherwise></c:choose></h2>
-        <div class="field-grid">
+        <div class="food-lookup-controls">
           <label class="full-width">Rechercher un aliment (Open Food Facts)
             <input type="search" id="foodLookup" placeholder="Exemple: poulet riz">
           </label>
+          <label for="foodPortion">Portion pour le calcul (g)
+            <input type="number" id="foodPortion" min="1" max="10000" step="1" value="100">
+          </label>
         </div>
-        <p class="form-help">Les valeurs nutritionnelles fournies sont pour 100 g; adaptez-les a la portion consommee.</p>
+        <p class="form-help">Les valeurs sont calculees depuis les informations disponibles pour 100 g. Ajustez la portion ou les champs avant l'enregistrement; une valeur absente reste vide. La portion sert au calcul et n'est pas enregistree.</p>
         <button type="button" id="foodLookupButton" class="button-link">Rechercher</button>
-        <div id="foodResults" aria-live="polite"></div>
+        <div id="foodResults" class="food-results" aria-live="polite"></div>
         <c:if test="${not empty errors}">
           <div class="error-summary" role="alert">
             <c:forEach var="error" items="${errors}">
@@ -123,6 +126,6 @@
       </section>
     </section>
   </main>
-  <script src="<c:url value='/assets/js/foodLookup.js'/>"></script>
+  <script src="<c:url value='/assets/js/foodLookup.js?v=1bfcc65437c5'/>"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="coachhub-context" content="<c:url value='/'/>">
   <title>Mes entrainements - CoachHub</title>
-  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=ee375379b6c7'/>">
+  <link rel="stylesheet" href="<c:url value='/assets/css/app.css?v=a212d0d58ed4'/>">
 </head>
 <body>
   <main class="app-shell">
